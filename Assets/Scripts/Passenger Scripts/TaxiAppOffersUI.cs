@@ -16,8 +16,11 @@ public class TaxiAppOffersUI : MonoBehaviour
             var offer = rideManager.GetOffer(i);
             bool hasOffer = offer.IsValid;
 
-            string title = hasOffer ? "<color=#B9F36B>" + rideManager.GetEstimatedFareRange(offer) + "</color>  " + offer.passengerName + "\n→ " + offer.dropoffName : "—";
-            if (hasOffer) title += "\n<color=#FFD34E>" + rideManager.GetPreferenceSummary(offer) + "</color>";
+            string title = hasOffer
+                ? offer.passengerName + " to " + offer.dropoffName +
+                  "\n<color=#22592B>" + rideManager.GetEstimatedFareRange(offer) + "</color>" +
+                  "\n" + rideManager.GetPreferenceSummary(offer)
+                : "-";
             float stars = hasOffer ? offer.stars : 1f;
             Sprite portrait = hasOffer ? offer.portrait : null;
 

@@ -15,7 +15,7 @@ MonoBehaviour:
   upgradeName: Dopamine Rig
   description: 'PHONE BUILD (max 3). Per stack: +35% dopamine gain, +0.12 top dopamine
     speed multiplier. Tradeoff: +20% dopamine decay and -8% fares, compounded.'
-  icon: {fileID: 21300000, guid: fa102cd58bd4b444d84924c49fd8f0e9, type: 3}
+  icon: {fileID: 21300000, guid: 83486c2b36f80a943af653a5edeba576, type: 3}
   rarity: 1
   basePrice: 8
   upgradeType: 9

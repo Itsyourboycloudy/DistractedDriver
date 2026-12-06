@@ -16,6 +16,8 @@ public sealed class PhoneShopRedesign : MonoBehaviour
     CardView[] cards;
     TMP_Text cash;
     float refreshAt;
+    int page;
+    RectTransform[] stockCards;
 
     sealed class CardView { public ShopUpgradeSlot slot; public TMP_Text name, price, description; public Image icon; public Button button; public Image buttonImage; }
 
@@ -29,7 +31,7 @@ public sealed class PhoneShopRedesign : MonoBehaviour
     void Build()
     {
         if (screen != null) return;
-        font = GetComponentInChildren<TMP_Text>(true)?.font ?? TMP_Settings.defaultFontAsset;
+        font = MountedPhoneUI.Font(transform);
         // Keep the stock slot scripts running, but replace their old presentation.
         foreach(Transform child in transform) {
             var group=child.GetComponent<CanvasGroup>();
@@ -40,39 +42,49 @@ public sealed class PhoneShopRedesign : MonoBehaviour
         root.transform.SetParent(transform,false); screen=(RectTransform)root.transform;
         screen.anchorMin=screen.anchorMax=new Vector2(.5f,.5f);screen.sizeDelta=new Vector2(19.2f,29.2f);screen.anchoredPosition=Vector2.zero;
         // The mounted phone is viewed from the canvas's +Z side, like its legacy app text.
-        screen.localRotation=Quaternion.Euler(0,180,0);
+        MountedPhoneUI.Fit(screen);
 
         screen.SetAsLastSibling();root.GetComponent<Image>().color=Navy;
         var outline=root.AddComponent<Outline>();outline.effectColor=new Color32(87,115,112,255);outline.effectDistance=new Vector2(.12f,-.12f);
         Text(screen,"ODD GOODS",new Vector2(.06f,.87f),new Vector2(.94f,.99f),3.4f,Gold,TextAlignmentOptions.Center);
         cash=Text(screen,"CASH  $0",new Vector2(.08f,.80f),new Vector2(.92f,.88f),2f,Teal,TextAlignmentOptions.Center);
-        Text(screen,"UPGRADES FOR YOUR NEXT FARE",new Vector2(.04f,.74f),new Vector2(.96f,.81f),1.25f,Color.white,TextAlignmentOptions.Center);
+        var legacyBackground = GetComponent<Image>();
+        if (legacyBackground != null) legacyBackground.enabled = false;
 
         var slots=GetComponentsInChildren<ShopUpgradeSlot>(true).OrderBy(s=>s.name,StringComparer.Ordinal).ToArray();
         cards=new CardView[slots.Length];
+        stockCards=new RectTransform[slots.Length];
         for(int i=0;i<slots.Length;i++)
         {
-            int col=i%2,row=i/2;float left=.055f+col*.46f,top=.70f-row*.285f;
-            var card=MakePanel("Upgrade Card "+(i+1),screen,new Vector2(left,top-.255f),new Vector2(left+.425f,top),Card,Teal);
+            float left=.055f,top=.79f;
+            var card=MakePanel("Upgrade Card "+(i+1),screen,new Vector2(left,.16f),new Vector2(1-left,top),Card,Teal);
+            stockCards[i]=card;
             var view=new CardView{slot=slots[i]};
             view.icon=MakeImage("Icon",card,new Vector2(.04f,.50f),new Vector2(.32f,.71f),Color.white);
             view.icon.preserveAspect=true;view.icon.raycastTarget=false;
-            view.name=Text(card,"UPGRADE",new Vector2(.04f,.72f),new Vector2(.96f,.98f),1.5f,Color.white,TextAlignmentOptions.Center);
+            view.name=Text(card,"UPGRADE",new Vector2(.04f,.72f),new Vector2(.96f,.98f),2.15f,Color.white,TextAlignmentOptions.Center);
             view.price=Text(card,"$0",new Vector2(.34f,.49f),new Vector2(.97f,.71f),1.8f,Teal,TextAlignmentOptions.Center);
-            view.description=Text(card,"",new Vector2(.045f,.22f),new Vector2(.955f,.49f),1.1f,new Color32(205,211,221,255),TextAlignmentOptions.Center);
+            view.description=Text(card,"",new Vector2(.045f,.22f),new Vector2(.955f,.49f),1.55f,new Color32(205,211,221,255),TextAlignmentOptions.Center);
             var buttonRoot=new GameObject("BUY",typeof(RectTransform),typeof(Image),typeof(Button));buttonRoot.transform.SetParent(card,false);
             var br=(RectTransform)buttonRoot.transform;br.anchorMin=new Vector2(.19f,.025f);br.anchorMax=new Vector2(.81f,.205f);br.offsetMin=br.offsetMax=Vector2.zero;
-            view.buttonImage=buttonRoot.GetComponent<Image>();view.buttonImage.color=Teal;
+            view.buttonImage=buttonRoot.GetComponent<Image>();MountedPhoneUI.ApplyFrame(view.buttonImage);view.buttonImage.color=Teal;
             view.button=buttonRoot.GetComponent<Button>();view.button.targetGraphic=view.buttonImage;
             view.button.onClick.AddListener(()=>{if(view.slot!=null){view.slot.BuyUpgrade();ShopHoverUI.Instance?.HideFor(view.slot);}Refresh();});
-            Text(br,"BUY",Vector2.zero,Vector2.one,1.35f,Navy,TextAlignmentOptions.Center);
+            Text(br,"BUY",Vector2.zero,Vector2.one,1.85f,Navy,TextAlignmentOptions.Center);
             cards[i]=view;
         }
+        if(slots.Length>1)
+        {
+            MountedPhoneUI.Action(screen,"Prev",.04f,.025f,.26f,.105f,()=>ChangePage(-1));
+            MountedPhoneUI.Action(screen,"Next",.74f,.025f,.96f,.105f,()=>ChangePage(1));
+        }
+        ChangePage(0);
         var backRoot=new GameObject("PHONE HOME",typeof(RectTransform),typeof(Image),typeof(Button));backRoot.transform.SetParent(screen,false);
         var back=(RectTransform)backRoot.transform;back.anchorMin=new Vector2(.28f,.025f);back.anchorMax=new Vector2(.72f,.105f);back.offsetMin=back.offsetMax=Vector2.zero;
+        MountedPhoneUI.ApplyFrame(backRoot.GetComponent<Image>());
         backRoot.GetComponent<Image>().color=new Color32(45,58,70,255);
         backRoot.GetComponent<Button>().onClick.AddListener(()=>PhoneAppManager.Instance?.OpenHome());
-        Text(back,"PHONE HOME",Vector2.zero,Vector2.one,1.35f,Color.white,TextAlignmentOptions.Center);
+        Text(back,"Back",Vector2.zero,Vector2.one,1.35f,Color.white,TextAlignmentOptions.Center);
         foreach(var child in screen.GetComponentsInChildren<Transform>(true)) child.gameObject.layer=gameObject.layer;
         screen.gameObject.SetActive(false);
     }
@@ -92,6 +104,12 @@ public sealed class PhoneShopRedesign : MonoBehaviour
         var go=new GameObject(value,typeof(RectTransform),typeof(TextMeshProUGUI));go.transform.SetParent(parent,false);
         var r=(RectTransform)go.transform;r.anchorMin=min;r.anchorMax=max;r.offsetMin=r.offsetMax=Vector2.zero;
         var text=go.GetComponent<TMP_Text>();text.font=font;text.text=value;text.fontSize=size;text.enableAutoSizing=true;text.fontSizeMin=size*.65f;text.fontSizeMax=size;text.overflowMode=TextOverflowModes.Ellipsis;text.color=color;text.alignment=align;text.textWrappingMode=TextWrappingModes.Normal;text.raycastTarget=false;return text;
+    }
+    void ChangePage(int delta)
+    {
+        int pages=Mathf.Max(1,cards.Length);
+        page=(page+delta+pages)%pages;
+        for(int i=0;i<stockCards.Length;i++) stockCards[i].gameObject.SetActive(i==page);
     }
     void Refresh()
     {

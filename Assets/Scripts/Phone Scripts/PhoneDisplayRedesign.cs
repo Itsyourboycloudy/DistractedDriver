@@ -10,14 +10,11 @@ public sealed class PhoneDisplayRedesign : MonoBehaviour
     static readonly Color Navy = new Color32(20,23,39,255);
     static readonly Color Panel = new Color32(31,35,54,255);
     static readonly Color TaxiGold = new Color32(255,205,75,255);
-    static readonly Color CashGreen = new Color32(179,243,107,255);
     static readonly Color ShopTeal = new Color32(101,223,177,255);
     Vector2 lastViewport;
 
     void Start()
     {
-        StylePhone();
-        LayoutDopamine();
         FitRenderedView();
         RefreshViewport(new Vector2(Screen.width,Screen.height));
     }
@@ -99,50 +96,6 @@ public sealed class PhoneDisplayRedesign : MonoBehaviour
             var outline = slot.backgroundImage.GetComponent<Outline>(); if(outline==null) outline=slot.backgroundImage.gameObject.AddComponent<Outline>();
             outline.effectColor = ShopTeal; outline.effectDistance = new Vector2(.12f,-.12f);
         }
-    }
-
-    void LayoutDopamine()
-    {
-        var hud = GameObject.Find("HUDCanvas");
-        var dopamine = DopamineManager.Instance;
-        if (hud == null || dopamine == null || dopamine.portraitImage == null || dopamine.barSlider == null) return;
-        var root = hud.transform.Find("DopamineHUD") as RectTransform;
-        if (root == null) return;
-        root.localScale=Vector3.one;root.localRotation=Quaternion.identity;
-        root.anchorMin = root.anchorMax = new Vector2(.5f,1f);
-        root.pivot = new Vector2(.5f,1f);
-        root.anchoredPosition = new Vector2(0,-22f);
-        root.sizeDelta = new Vector2(400,58);
-        var background = root.GetComponent<Image>();
-        if (background != null)
-        {
-            background.sprite = null; background.color = new Color32(20,23,39,220);
-            var outline = background.GetComponent<Outline>(); if(outline==null) outline=background.gameObject.AddComponent<Outline>();
-            outline.effectColor = new Color32(82,92,119,255); outline.effectDistance = new Vector2(2,-2);
-        }
-
-        var face = dopamine.portraitImage.rectTransform;
-        face.SetParent(root,false);face.localScale=Vector3.one;face.localRotation=Quaternion.identity; face.anchorMin=face.anchorMax=new Vector2(.5f,.5f);
-        face.pivot=new Vector2(.5f,.5f);face.anchoredPosition=new Vector2(-164,0);face.sizeDelta=new Vector2(40,40);
-        face.GetComponent<Image>().preserveAspect=true;
-
-        var bar=dopamine.barSlider.GetComponent<RectTransform>();
-        bar.SetParent(root,false);bar.localScale=Vector3.one;bar.localRotation=Quaternion.identity;bar.anchorMin=bar.anchorMax=new Vector2(.5f,.5f);
-        bar.pivot=new Vector2(.5f,.5f);bar.anchoredPosition=new Vector2(-20,0);bar.sizeDelta=new Vector2(230,22);
-        dopamine.barSlider.interactable=false;
-        Stretch(bar.Find("Background") as RectTransform,0);
-        var fill=dopamine.barSlider.fillRect;
-        if(fill!=null){Stretch(fill.parent as RectTransform,3);fill.localScale=Vector3.one;fill.localRotation=Quaternion.identity;fill.offsetMin=fill.offsetMax=Vector2.zero;}
-        var percent=dopamine.percentText;
-        if(percent!=null){var p=percent.rectTransform;p.SetParent(root,false);p.localScale=Vector3.one;p.localRotation=Quaternion.identity;p.anchorMin=p.anchorMax=new Vector2(1,.5f);p.pivot=new Vector2(1,.5f);p.anchoredPosition=new Vector2(-9,0);p.sizeDelta=new Vector2(64,36);percent.margin=Vector4.zero;percent.fontSize=36;percent.textWrappingMode=TextWrappingModes.NoWrap;percent.alignment=TextAlignmentOptions.Right;percent.color=CashGreen;percent.enableAutoSizing=true;percent.fontSizeMin=24;percent.fontSizeMax=36;}
-    }
-
-    static void Stretch(RectTransform rect,float padding)
-    {
-        if(rect==null)return;
-        rect.localScale=Vector3.one;rect.localRotation=Quaternion.identity;
-        rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;
-        rect.offsetMin=new Vector2(padding,padding);rect.offsetMax=-rect.offsetMin;
     }
 
     static void ColorPanel(GameObject panel, Color color)

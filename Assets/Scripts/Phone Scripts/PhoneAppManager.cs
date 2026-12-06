@@ -6,6 +6,11 @@ public class PhoneAppManager : MonoBehaviour
 
     public static PhoneAppManager Instance;
 
+    [Header("Original phone art")]
+    public TMPro.TMP_FontAsset pixelFont;
+    public Texture2D wallpaper;
+    public Sprite buttonFrame, taxiIcon, arcadeIcon, shopIcon;
+
     [Header("Panels")]
     public GameObject homePanel;
     public GameObject uberPanel;

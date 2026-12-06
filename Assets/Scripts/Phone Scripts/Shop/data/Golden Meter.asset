@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: Golden Meter
   m_EditorClassIdentifier: 
   upgradeName: Golden Meter
-  description: "Permanently adds +25% to ride fares."
-  icon: {fileID: 21300000, guid: fbfa8995b67bbb0408e03db6073d040f, type: 3}
+  description: Permanently adds +25% to ride fares.
+  icon: {fileID: 21300000, guid: 60bdcf6eb500080409ecdb0523a88db9, type: 3}
   rarity: 3
+  basePrice: 6
   upgradeType: 3
   value: 0.25
   durationDays: 0
-  basePrice: 6
   allowDuplicateInShop: 0
   canBuyMultiple: 1

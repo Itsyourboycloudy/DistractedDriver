@@ -29,7 +29,11 @@ public class PhoneTaxiUI : MonoBehaviour
     {
         // Hide by default
         if (gpsArrow != null)
+        {
+            gpsArrow.anchorMin = gpsArrow.anchorMax = new Vector2(.5f, 1f);
+            gpsArrow.anchoredPosition = new Vector2(0f, -60f);
             gpsArrow.gameObject.SetActive(false);
+        }
 
         // Try to auto-find player if not assigned
         if (player == null)
