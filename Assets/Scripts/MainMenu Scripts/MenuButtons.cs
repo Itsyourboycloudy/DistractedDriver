@@ -14,8 +14,17 @@ public class MenuButtons : MonoBehaviour
 
     public void PlayGame() { Time.timeScale = 1f; SceneManager.LoadScene("GameScene"); }
     public void HowToPlay() { Time.timeScale = 1f; SceneManager.LoadScene("HowToPlay"); }
-    public void BackToMenu() { Time.timeScale = 1f; SceneManager.LoadScene("MainMenu"); }
-    public void QuitGame() { Application.Quit(); }
+    public void BackToMenu() { Time.timeScale = 1f; MainMenuFlow.ReturnToMenu(); }
+    public void QuitGame() => QuitApplication();
+
+    public static void QuitApplication()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
+    }
 
     void Start() { SaveJSONData.EndTutorial(); ConfigureMenu(); }
     public void Tutorial() { SaveJSONData.StartTutorial(); }

@@ -29,6 +29,18 @@ public class MainMenuFlow : MonoBehaviour
     Image introArtwork;
     SpriteRenderer flashingRenderer, pressRenderer;
 
+    static bool returningToMenu;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetMenuEntry() => returningToMenu = false;
+
+    public static void ReturnToMenu(string sceneName = "MainMenu")
+    {
+        returningToMenu = true;
+        Time.timeScale = 1f;
+        UnityEngine.SceneManagement.SceneManager.LoadScene(sceneName);
+    }
+
     void Start()
     {
         Time.timeScale = 1f;
@@ -46,8 +58,10 @@ public class MainMenuFlow : MonoBehaviour
         if (pressRenderer != null) pressRenderer.enabled = false;
         var clickArea = introPanel.transform.Find("FullScreenClick");
         if (clickArea != null) clickArea.localScale = Vector3.one;
-        introPanel.SetActive(true);
-        mainMenuPanel.SetActive(false);
+        hasPressed = returningToMenu;
+        returningToMenu = false;
+        introPanel.SetActive(!hasPressed);
+        mainMenuPanel.SetActive(hasPressed);
 
         if (flashingObj) flashingObj.SetActive(true);
         if (pressObj) pressObj.SetActive(false);

@@ -411,7 +411,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   handCursor: {fileID: 1028240879}
   xOffset: -390
-  bobDistance: 8
+  bobDistance: 20
   bobSpeed: 4
   buttons:
   - {fileID: 1919132511}
@@ -811,7 +811,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: -90}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -942, y: -41}
+  m_AnchoredPosition: {x: -1209, y: -41}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1028240880

@@ -84,7 +84,7 @@ public class PauseMenuUI : MonoBehaviour
     {
         Time.timeScale = 1f;
         SaveJSONData.SaveProgress();
-        SceneManager.LoadScene(mainMenuSceneName);
+        MainMenuFlow.ReturnToMenu(mainMenuSceneName);
     }
 
     private void SetOnlyPanelActive(GameObject target)

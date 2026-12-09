@@ -15,7 +15,7 @@ public class MainMenuUI : MonoBehaviour
 
     public void BackToMenu()
     {
-        SceneManager.LoadScene("MainMenu");
+        MainMenuFlow.ReturnToMenu();
     }
 
     public void QuitGame()

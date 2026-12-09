@@ -174,7 +174,7 @@ public class GameManager : MonoBehaviour
     {
         Time.timeScale = 1f;
         SaveJSONData.SaveProgress();
-        SceneManager.LoadScene("MainMenu");
+        MainMenuFlow.ReturnToMenu();
     }
 
     public TaxiGameData CreateSaveData()

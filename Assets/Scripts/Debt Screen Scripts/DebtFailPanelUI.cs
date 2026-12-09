@@ -151,14 +151,6 @@ public class DebtFailedPanelUI : MonoBehaviour
     {
         Time.timeScale = 1f;
 
-        if (!string.IsNullOrEmpty(mainMenuSceneName))
-        {
-            SceneManager.LoadScene(mainMenuSceneName);
-        }
-        else
-        {
-            Application.Quit();
-            Debug.Log("Quit Game pressed.");
-        }
+        MenuButtons.QuitApplication();
     }
 }
