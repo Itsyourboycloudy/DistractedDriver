@@ -25,7 +25,9 @@ public sealed class PhoneDisplayRedesign : MonoBehaviour
         foreach(Transform child in output.transform){
             var image=child.GetComponent<RawImage>();if(image==null||image.texture==null)continue;
             var fit=child.GetComponent<AspectRatioFitter>();if(fit==null)fit=child.gameObject.AddComponent<AspectRatioFitter>();
-            fit.aspectMode=AspectRatioFitter.AspectMode.FitInParent;
+            // Keep the phone in view and crop all camera layers from the same origin.
+            image.rectTransform.pivot = new Vector2(.5f, 0f);
+            fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
             fit.aspectRatio=(float)image.texture.width/image.texture.height;
             image.raycastTarget=false;
         }
@@ -38,7 +40,7 @@ public sealed class PhoneDisplayRedesign : MonoBehaviour
         lastViewport=size;
         var hud=GameObject.Find("HUDCanvas");if(hud==null)return;
         var scaler=hud.GetComponent<CanvasScaler>();
-        if(scaler!=null){scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=size.x<size.y?new Vector2(720,1280):new Vector2(1920,1080);scaler.screenMatchMode=CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;scaler.matchWidthOrHeight=0;}
+        if(scaler!=null){scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=size.x<size.y?new Vector2(720,1280):new Vector2(1920,1080);scaler.screenMatchMode=CanvasScaler.ScreenMatchMode.Expand;}
         LayoutHudText(hud.transform.Find("TimerText") as RectTransform,new Vector2(1,1),new Vector2(-20,-22),new Vector2(130,48),32,TextAlignmentOptions.Right);
         LayoutHudText(hud.transform.Find("ZoneText") as RectTransform,new Vector2(1,1),new Vector2(-20,-85),new Vector2(320,60),22,TextAlignmentOptions.Right);
     }

@@ -127,10 +127,7 @@ public class MenuButtons : MonoBehaviour
             EventSystem.current.SetSelectedGameObject(selected);
         }
         if (cursor == null || cursor.handCursor == null) return;
-        var rect = selected.GetComponent<RectTransform>();
-        // Local-space placement follows the column when the canvas resizes.
-        Vector3 edge = rect.TransformPoint(new Vector3(rect.rect.xMin - 5, 0));
-        cursor.handCursor.position = edge;
+        cursor.PositionHand((RectTransform)selected.transform);
     }
 
     public void ConfirmNewGame()

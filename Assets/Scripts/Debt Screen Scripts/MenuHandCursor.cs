@@ -7,7 +7,7 @@ public class MenuHandCursor : MonoBehaviour
 {
     [Header("Cursor")]
     public RectTransform handCursor;
-    public float xOffset = -390f;
+    private readonly Vector3[] corners = new Vector3[4];
 
     [Header("Animation")]
     public float bobDistance = 8f;
@@ -17,7 +17,6 @@ public class MenuHandCursor : MonoBehaviour
     public Button[] buttons;
 
     private int currentIndex = 0;
-    private Vector3 targetBasePosition;
 
     private void OnEnable()
     {
@@ -32,7 +31,7 @@ public class MenuHandCursor : MonoBehaviour
 
         if (buttons != null && buttons.Length > 0)
         {
-            SelectButton(currentIndex, true);
+            SelectButton(currentIndex);
         }
     }
 
@@ -47,7 +46,7 @@ public class MenuHandCursor : MonoBehaviour
             if (currentIndex < 0)
                 currentIndex = buttons.Length - 1;
 
-            SelectButton(currentIndex, true);
+            SelectButton(currentIndex);
         }
 
         if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S))
@@ -56,7 +55,7 @@ public class MenuHandCursor : MonoBehaviour
             if (currentIndex >= buttons.Length)
                 currentIndex = 0;
 
-            SelectButton(currentIndex, true);
+            SelectButton(currentIndex);
         }
 
         if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Space))
@@ -64,7 +63,6 @@ public class MenuHandCursor : MonoBehaviour
             buttons[currentIndex].onClick.Invoke();
         }
 
-        AnimateCursor();
     }
 
     public void SetIndex(int index)
@@ -76,37 +74,38 @@ public class MenuHandCursor : MonoBehaviour
             return;
 
         currentIndex = index;
-        SelectButton(currentIndex, true);
+        SelectButton(currentIndex);
     }
 
-    private void SelectButton(int index, bool snap)
+    private void SelectButton(int index)
     {
         if (buttons[index] == null || handCursor == null)
             return;
 
-        RectTransform buttonRect = buttons[index].GetComponent<RectTransform>();
-
-        targetBasePosition = new Vector3(
-            buttonRect.position.x + xOffset,
-            buttonRect.position.y,
-            handCursor.position.z
-        );
-
-        if (snap)
-            handCursor.position = targetBasePosition;
+        handCursor.SetAsLastSibling();
+        PositionHand((RectTransform)buttons[index].transform);
 
         if (EventSystem.current != null)
             EventSystem.current.SetSelectedGameObject(buttons[index].gameObject);
     }
 
-    private void AnimateCursor()
+    private void LateUpdate()
     {
-        float bob = Mathf.Sin(Time.unscaledTime * bobSpeed) * bobDistance;
+        if (handCursor && buttons != null && currentIndex < buttons.Length && buttons[currentIndex])
+            PositionHand((RectTransform)buttons[currentIndex].transform);
+    }
 
-        handCursor.position = new Vector3(
-            targetBasePosition.x + bob,
-            targetBasePosition.y,
-            targetBasePosition.z
-        );
+    public void PositionHand(RectTransform button)
+    {
+        // Work in canvas space so nested scales and rotated buttons don't change the gap.
+        button.GetWorldCorners(corners);
+        float left = Mathf.Min(corners[0].x, corners[1].x);
+        float height = Vector3.Distance(corners[0], corners[1]);
+        handCursor.GetWorldCorners(corners);
+        float halfWidth = Mathf.Abs(corners[2].x - corners[0].x) * .5f;
+        float bob = Mathf.Sin(Time.unscaledTime * bobSpeed) * bobDistance * .01f;
+        Vector3 center = button.TransformPoint(button.rect.center);
+        handCursor.position = new Vector3(left - halfWidth - height * (.22f + bob),
+            center.y, handCursor.position.z);
     }
 }

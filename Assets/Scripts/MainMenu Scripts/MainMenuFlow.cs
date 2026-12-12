@@ -52,6 +52,9 @@ public class MainMenuFlow : MonoBehaviour
         introArtwork.rectTransform.anchorMin = Vector2.zero;
         introArtwork.rectTransform.anchorMax = Vector2.one;
         introArtwork.rectTransform.offsetMin = introArtwork.rectTransform.offsetMax = Vector2.zero;
+        var cover = introArtwork.gameObject.AddComponent<AspectRatioFitter>();
+        cover.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+        cover.aspectRatio = 16f / 9f;
         introArtwork.preserveAspect = true;
         introArtwork.raycastTarget = false;
         if (flashingRenderer != null) flashingRenderer.enabled = false;
